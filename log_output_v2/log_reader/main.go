@@ -1,9 +1,12 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"os"
+	"strconv"
+	"strings"
 )
 
 const DEFAULT_PATH = "../log.txt"
@@ -20,6 +23,7 @@ func main() {
 
 		w.Header().Set("Content-Type", "text/plain")
 		w.Write(content)
+		w.Write(fmt.Appendf([]byte("Ping / Pongs"), ": %d", readPingPong()))
 	})
 	http.ListenAndServe(":6969", nil)
 
@@ -32,4 +36,25 @@ func readFile() ([]byte, error) {
 		filePath = DEFAULT_PATH
 	}
 	return os.ReadFile(filePath)
+}
+
+func readPingPong() int {
+	filePath := os.Getenv("PING_PONG_LOG_PATH")
+	if filePath == "" {
+		filePath = "../../ping-pong.txt"
+	}
+
+	count := 0
+	content, err := os.ReadFile(filePath)
+	if err != nil {
+		log.Printf("File read operation error: %v\n", err)
+		count = 0
+	}
+	count, err = strconv.Atoi(strings.TrimSpace(string(content)))
+	if err != nil {
+		log.Printf("String to int convertion error %v\n", err)
+		count = 0
+	}
+
+	return count
 }

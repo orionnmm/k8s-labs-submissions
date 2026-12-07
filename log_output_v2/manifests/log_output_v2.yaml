@@ -13,8 +13,9 @@ spec:
         app: log-output-v2
     spec:
       volumes:
-        - name: shared-dir
-          emptyDir: {}
+        - name: shared-storage
+          persistentVolumeClaim:
+            claimName: ping-pong-claim
       containers:
         # log writer container
         - name: log-writer
@@ -23,7 +24,7 @@ spec:
             - name: LOG_DIR
               value: /usr/src/log-writer/logs/log.txt
           volumeMounts:
-            - name: shared-dir
+            - name: shared-storage
               mountPath: /usr/src/log-writer/logs
 
         # log reader container
@@ -32,8 +33,10 @@ spec:
           env:
             - name: LOG_DIR
               value: /usr/src/log-reader/logs/log.txt
+            - name: PING_PONG_LOG_PATH 
+              value: /usr/src/log-reader/logs/ping-pong.txt
           volumeMounts:
-            - name: shared-dir
+            - name: shared-storage
               mountPath: /usr/src/log-reader/logs
 ---
 apiVersion: v1
