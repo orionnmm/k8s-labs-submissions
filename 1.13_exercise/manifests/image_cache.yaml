@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: img-cache-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: img-cache-app
+  template:
+    metadata:
+      labels:
+        app: img-cache-app
+    spec:
+      volumes:
+        - name: image-storage
+          persistentVolumeClaim:
+            claimName: image-claim
+      containers:
+        - name: img-cache-app
+          image: img-cache-app:1.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PORT
+              value: "3000"
+          volumeMounts:
+            - name: image-storage
+              mountPath: /app/data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: img-cache-svc
+spec:
+  type: ClusterIP 
+  selector: 
+    app: img-cache-app
+  ports:
+   - protocol: TCP
+     port: 1234
+     targetPort: 3000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: img-cache-ingress
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: img-cache-svc
+                port:
+                  number: 1234
+ 
