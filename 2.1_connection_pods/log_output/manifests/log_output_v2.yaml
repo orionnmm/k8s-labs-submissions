@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: log-output-v2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: log-output-v2
+  template:
+    metadata:
+      labels:
+        app: log-output-v2
+    spec:
+      volumes:
+        - name: shared-storage
+          persistentVolumeClaim:
+            claimName: ping-pong-claim
+      containers:
+        # log writer container
+        - name: log-writer
+          image: log_writer:1.0
+          env:
+            - name: LOG_DIR
+              value: /usr/src/log-writer/logs/log.txt
+          volumeMounts:
+            - name: shared-storage
+              mountPath: /usr/src/log-writer/logs
+
+        # log reader container
+        - name: log-reader
+          image: log_reader:1.0
+          env:
+            - name: LOG_DIR
+              value: /usr/src/log-reader/logs/log.txt
+            - name: PING_PONG_LOG_PATH 
+              value: /usr/src/log-reader/logs/ping-pong.txt
+            - name: PING_SVC_URL
+              value: http://ping-pong-service:8000
+          volumeMounts:
+            - name: shared-storage
+              mountPath: /usr/src/log-reader/logs
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: log-output-v2-svc
+spec:
+  selector:
+    app: log-output-v2
+  type: ClusterIP
+  ports:
+    - name: log-output-v2-svc
+      protocol: TCP
+      port: 80
+      targetPort: 6979 
+  
