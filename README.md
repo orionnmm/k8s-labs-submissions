@@ -19,7 +19,4 @@
 - [1.13. Todo Form](https://github.com/orionnmm/k8s-labs-submissions/tree/1.13/1.13_exercise/)
 
 ## Chapter - 3
-- [2.1. Connecting Pods](https://github.com/orionnmm/k8s-labs-submissions/tree/2.1/2.1_connection_podse/)
-
-
-
+- [2.1. Connecting Pods](https://github.com/orionnmm/k8s-labs-submissions/tree/2.1/2.1_connection_pods/)
